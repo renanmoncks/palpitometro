@@ -44,4 +44,10 @@ for jogo in jogos:
          pontos[time_casa] += 1
          pontos[time_fora] += 1
 
-print(pontos)
+classificacao = sorted(pontos, key=pontos.get, reverse=True)
+
+for i in range(len(classificacao)):
+     posicao = i + 1
+     time = classificacao[i]
+     print(f"{posicao}. {time} - {pontos[time]} pts")
+     
