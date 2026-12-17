@@ -26,28 +26,36 @@ print(resposta.status_code)
 dados = resposta.json()
 jogos = dados["matches"]
 
-pontos = {}
+tabela = {}
 for jogo in jogos:
     time_casa = jogo["homeTeam"]["shortName"]
     time_fora = jogo["awayTeam"]["shortName"]
     gols_casa = jogo["score"]["fullTime"]["home"]
     gols_fora = jogo["score"]["fullTime"]["away"]
-    if time_casa not in pontos:
-        pontos[time_casa] = 0
-    if time_fora not in pontos:
-            pontos[time_fora] = 0
+    if time_casa not in tabela:
+        tabela[time_casa] = {"pontos": 0, "vitorias": 0, "empates": 0, "derrotas": 0}
+    if time_fora not in tabela:
+            tabela[time_fora] = {"pontos": 0, "vitorias": 0, "empates": 0, "derrotas": 0}
     if resultado(gols_casa, gols_fora) == "casa":
-        pontos[time_casa] += 3
+        tabela[time_casa]["pontos"] += 3
+        tabela[time_casa]["vitorias"] += 1
+        tabela[time_fora]["derrotas"] += 1
     if resultado(gols_casa, gols_fora) == "fora":
-         pontos[time_fora] += 3
+         tabela[time_fora]["pontos"] += 3
+         tabela[time_fora]["vitorias"] += 1
+         tabela[time_casa]["derrotas"] += 1
     if resultado(gols_casa, gols_fora) == "empate":
-         pontos[time_casa] += 1
-         pontos[time_fora] += 1
+         tabela[time_casa]["pontos"] += 1
+         tabela[time_fora]["pontos"] += 1
+         tabela[time_fora]["empates"] += 1
+         tabela[time_casa]["empates"] += 1
 
-classificacao = sorted(pontos, key=pontos.get, reverse=True)
+def pegar_pontos(time):
+     return tabela[time]["pontos"]
+classificacao = sorted(tabela, key=pegar_pontos, reverse=True)
 
 for i in range(len(classificacao)):
      posicao = i + 1
      time = classificacao[i]
-     print(f"{posicao}. {time} - {pontos[time]} pts")
+     print(f"{posicao}. {time} - {tabela[time]['pontos']} pts | {tabela[time]['vitorias']}V {tabela[time]['empates']}E {tabela[time]['derrotas']}D")
      
