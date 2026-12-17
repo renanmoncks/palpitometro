@@ -1,3 +1,7 @@
+import os
+import requests
+from dotenv import load_dotenv
+
 def resultado(gols_casa, gols_fora):
     if gols_casa > gols_fora:
         return "casa"
@@ -6,17 +10,28 @@ def resultado(gols_casa, gols_fora):
     else:
         return "empate"
 
-jogos = [
-    {"casa": "Vasco", "fora": "Flamengo", "gols_casa": 2, "gols_fora": 1},
-    {"casa": "Botafogo", "fora": "Vasco", "gols_casa": 0, "gols_fora": 0},
-    {"casa": "Flamengo", "fora": "Botafogo", "gols_casa": 3, "gols_fora": 1},
-]
+load_dotenv()
+chave = os.getenv("FOOTBALL_DATA_KEY")
+
+if chave == None:
+    print("chave nao encontrada")
+else:
+    print("chave encontrada")
+
+cabecalho = {"X-Auth-Token": chave}    
+url = "https://api.football-data.org/v4/competitions/BSA/matches"
+resposta = requests.get(url, headers=cabecalho)
+print(resposta.status_code)
+
+dados = resposta.json()
+jogos = dados["matches"]
+
 pontos = {}
 for jogo in jogos:
-    time_casa = jogo["casa"]
-    time_fora = jogo["fora"]
-    gols_casa = jogo["gols_casa"]
-    gols_fora = jogo["gols_fora"]
+    time_casa = jogo["homeTeam"]["shortName"]
+    time_fora = jogo["awayTeam"]["shortName"]
+    gols_casa = jogo["score"]["fullTime"]["home"]
+    gols_fora = jogo["score"]["fullTime"]["away"]
     if time_casa not in pontos:
         pontos[time_casa] = 0
     if time_fora not in pontos:
