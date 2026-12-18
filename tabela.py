@@ -56,9 +56,13 @@ for jogo in jogos:
     tabela[time_fora]["gols_pro"] += gols_fora
     tabela[time_fora]["gols_contra"] += gols_casa
 
-def pegar_pontos(time):
-     return tabela[time]["pontos"]
-classificacao = sorted(tabela, key=pegar_pontos, reverse=True)
+def desempate(time):
+     pontos =  tabela[time]["pontos"]
+     vitorias = tabela[time]["vitorias"]
+     saldo_gols = (tabela[time]["gols_pro"] - tabela[time]["gols_contra"])
+     gols_pro = tabela[time]["gols_pro"]
+     return (pontos, vitorias, saldo_gols, gols_pro)
+classificacao = sorted(tabela, key=desempate, reverse=True)
 
 for i in range(len(classificacao)):
      posicao = i + 1
