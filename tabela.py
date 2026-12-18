@@ -33,9 +33,9 @@ for jogo in jogos:
     gols_casa = jogo["score"]["fullTime"]["home"]
     gols_fora = jogo["score"]["fullTime"]["away"]
     if time_casa not in tabela:
-        tabela[time_casa] = {"pontos": 0, "vitorias": 0, "empates": 0, "derrotas": 0}
+        tabela[time_casa] = {"pontos": 0, "vitorias": 0, "empates": 0, "derrotas": 0, "jogos": 0, "gols_pro": 0, "gols_contra": 0}
     if time_fora not in tabela:
-            tabela[time_fora] = {"pontos": 0, "vitorias": 0, "empates": 0, "derrotas": 0}
+            tabela[time_fora] = {"pontos": 0, "vitorias": 0, "empates": 0, "derrotas": 0, "jogos": 0, "gols_pro": 0, "gols_contra": 0}
     if resultado(gols_casa, gols_fora) == "casa":
         tabela[time_casa]["pontos"] += 3
         tabela[time_casa]["vitorias"] += 1
@@ -49,6 +49,12 @@ for jogo in jogos:
          tabela[time_fora]["pontos"] += 1
          tabela[time_fora]["empates"] += 1
          tabela[time_casa]["empates"] += 1
+    tabela[time_casa]["jogos"] += 1
+    tabela[time_fora]["jogos"] += 1
+    tabela[time_casa]["gols_pro"] += gols_casa
+    tabela[time_casa]["gols_contra"] += gols_fora
+    tabela[time_fora]["gols_pro"] += gols_fora
+    tabela[time_fora]["gols_contra"] += gols_casa
 
 def pegar_pontos(time):
      return tabela[time]["pontos"]
@@ -57,5 +63,6 @@ classificacao = sorted(tabela, key=pegar_pontos, reverse=True)
 for i in range(len(classificacao)):
      posicao = i + 1
      time = classificacao[i]
-     print(f"{posicao}. {time} - {tabela[time]['pontos']} pts | {tabela[time]['vitorias']}V {tabela[time]['empates']}E {tabela[time]['derrotas']}D")
+     saldo = (tabela[time]["gols_pro"] - tabela[time]["gols_contra"])
+     print(f"{posicao}. {time} - {tabela[time]['pontos']} pts | {tabela[time]['jogos']}J {tabela[time]['vitorias']}V {tabela[time]['empates']}E {tabela[time]['derrotas']}D | {tabela[time]['gols_pro']}:{tabela[time]['gols_contra']} ({saldo})")
      
